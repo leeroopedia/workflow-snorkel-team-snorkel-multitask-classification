@@ -1,0 +1,62 @@
+# Snorkel Multitask Classification - Default Configuration
+# --------------------------------------------------------
+# This config defines hyperparameters for training a multi-task classifier
+# using Snorkel's dynamic task graph architecture.
+
+# --- Data ---
+data:
+  # Number of synthetic training examples (for demo)
+  n_train: 1000
+  # Number of validation examples
+  n_valid: 200
+  # Number of test examples
+  n_test: 200
+  # Feature dimensionality
+  feature_dim: 10
+  # Number of classes per task
+  n_classes: 2
+  # Whether to use soft (probabilistic) labels for training
+  use_soft_labels: false
+  # Batch size for data loaders
+  batch_size: 32
+
+# --- Model ---
+model:
+  # Hidden layer dimension in the shared body network
+  hidden_dim: 64
+  # Dropout probability in the shared body
+  dropout: 0.1
+
+# --- Tasks ---
+# Define each task with its own classification head.
+# Tasks share the body network but have separate linear heads.
+tasks:
+  - name: "task_a"
+    n_classes: 2
+    metrics: ["accuracy", "f1"]
+  - name: "task_b"
+    n_classes: 2
+    metrics: ["accuracy"]
+
+# --- Training ---
+training:
+  n_epochs: 10
+  lr: 0.001
+  l2: 0.0001
+  grad_clip: 1.0
+  optimizer: "adam"            # Options: sgd, adam, adamax
+  lr_scheduler: "constant"    # Options: constant, linear, exponential, step
+  batch_scheduler: "shuffled" # Options: shuffled, sequential
+  progress_bar: true
+  # Checkpointing
+  checkpointing: false
+  checkpoint_dir: "./checkpoints"
+  # Logging
+  logging: false
+  log_dir: "./logs"
+
+# --- Loss ---
+loss:
+  # Use cross_entropy_with_probs for soft (probabilistic) labels
+  # Use standard cross_entropy for hard (integer) labels
+  type: "cross_entropy"  # Options: cross_entropy, cross_entropy_with_probs
